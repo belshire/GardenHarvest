@@ -10,7 +10,7 @@ struct SeedIfNeededTests {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = ModelContext(container)
 
-        SeedDataService.seedIfNeeded(context: context, currentYear: 2026)
+        SeedDataService.seedIfNeeded(context: context)
 
         let crops = try context.fetch(FetchDescriptor<Crop>())
         let entries = try context.fetch(FetchDescriptor<HarvestEntry>())
@@ -28,10 +28,25 @@ struct SeedIfNeededTests {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = ModelContext(container)
 
-        SeedDataService.seedIfNeeded(context: context, currentYear: 2026)
-        SeedDataService.seedIfNeeded(context: context, currentYear: 2026)
+        SeedDataService.seedIfNeeded(context: context)
+        SeedDataService.seedIfNeeded(context: context)
 
         let crops = try context.fetch(FetchDescriptor<Crop>())
         #expect(crops.count == 10)
+    }
+
+    /// A fresh install in a later year must not date the harvests in the future.
+    @Test func freshInstallInLaterYearKeepsHarvestsInTheirRealSeason() throws {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(
+            for: Schema([HarvestEntry.self, Crop.self]), configurations: [configuration]
+        )
+        let context = ModelContext(container)
+        SeedDataService.seedIfNeeded(context: context)
+
+        let entries = try context.fetch(FetchDescriptor<HarvestEntry>())
+        #expect(entries.allSatisfy {
+            SeedDataService.utcCalendar.component(.year, from: $0.date) == 2026
+        })
     }
 }
