@@ -27,10 +27,7 @@ struct GardenHarvestApp: App {
             RootView()
                 .preferredColorScheme(.light)
                 .task {
-                    SeedDataService.seedIfNeeded(
-                        context: container.mainContext,
-                        currentYear: DateProvider.currentYear
-                    )
+                    SeedDataService.seedIfNeeded(context: container.mainContext)
                 }
         }
         .modelContainer(container)

@@ -21,7 +21,7 @@ struct SeedDataServiceTests {
     }
 
     @Test func buildSeedPreservesOriginalOuncesAndNotes() {
-        let entries = SeedDataService.buildSeed(currentYear: 2026)
+        let entries = SeedDataService.buildSeed()
         #expect(entries.count == 110)
         let woody = entries.first { $0.crop == "Asparagus" && $0.note == "14 oz woody" }
         #expect(woody?.ounces == 36)
