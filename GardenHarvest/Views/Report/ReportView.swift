@@ -10,6 +10,7 @@ struct ReportView: View {
 
     @State private var expandedCrop: String?
     @State private var showShareCard = false
+    @State private var showPrivacyPolicy = false
 
     /// The season being viewed; defaults to the current one and is stepped
     /// through `availableYears`. Everything below (rankings, totals, MVP,
@@ -88,12 +89,27 @@ struct ReportView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
                 .buttonStyle(.plain)
+
+                Button {
+                    showPrivacyPolicy = true
+                } label: {
+                    Text("Privacy policy")
+                        .font(Theme.Font.body(13, weight: .semibold))
+                        .foregroundStyle(Theme.sub)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 128)
         }
         .background(Theme.panelBackground.ignoresSafeArea())
+        .sheet(isPresented: $showPrivacyPolicy) {
+            PrivacyPolicyView()
+                .presentationDragIndicator(.visible)
+        }
         .fullScreenCover(isPresented: $showShareCard) {
             HarvestShareOverlay(model: shareCardModel)
                 .presentationBackground(Color(hex: "#121a0e").opacity(0.62))

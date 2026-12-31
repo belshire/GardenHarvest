@@ -160,9 +160,14 @@ enum SeedDataService {
         return utcCalendar.date(from: components)
     }
 
-    static func buildSeed(currentYear: Int) -> [SeedEntry] {
+    /// The season the transcribed harvests really happened in. Fixed rather
+    /// than "this year", so a fresh install in a later year files them in the
+    /// past instead of inventing pickings that haven't happened yet.
+    static let seedYear = 2026
+
+    static func buildSeed() -> [SeedEntry] {
         parseBase().compactMap { entry in
-            guard let entryDate = date(year: currentYear, monthDay: entry.monthDay) else { return nil }
+            guard let entryDate = date(year: seedYear, monthDay: entry.monthDay) else { return nil }
             return SeedEntry(crop: entry.crop, ounces: entry.ounces, date: entryDate, note: entry.note)
         }
     }
@@ -180,7 +185,7 @@ enum SeedDataService {
         ("Tomatoes Cherry", [])
     ]
 
-    static func seedIfNeeded(context: ModelContext, currentYear: Int) {
+    static func seedIfNeeded(context: ModelContext) {
         let existingCrops = (try? context.fetch(FetchDescriptor<Crop>())) ?? []
         guard existingCrops.isEmpty else { return }
 
@@ -194,7 +199,7 @@ enum SeedDataService {
             context.insert(record)
         }
 
-        for entry in buildSeed(currentYear: currentYear) {
+        for entry in buildSeed() {
             context.insert(HarvestEntry(cropName: entry.crop, ounces: entry.ounces, date: entry.date, note: entry.note))
         }
 
